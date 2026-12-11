@@ -79,6 +79,12 @@ export default defineVxeComponent({
           fixed: '',
           source: sourceType,
           type: viewType,
+          // 单选框/复选框
+          checked: false,
+          disabled: false,
+          visible: false,
+          // 复选框
+          indeterminate: false,
           isHidden: false,
           isEdit: false,
           level: -1,
@@ -154,7 +160,7 @@ export default defineVxeComponent({
       const tableProps = $xeTable
       const { treeConfig, stripe, highlightHoverRow, editConfig } = tableProps
       const tableReactData = $xeTable.getReactData()
-      const { treeExpandedFlag, selectRadioRow, pendingRowFlag, isRowGroupStatus } = tableReactData
+      const { treeExpandedFlag, pendingRowFlag, isRowGroupStatus } = tableReactData
       const tableInternalData = $xeTable.getInternalData()
       const { fullAllDataRowIdData, treeExpandedMaps, pendingRowMaps } = tableInternalData
       const radioOpts = $xeTable.computeRadioOpts
@@ -222,7 +228,7 @@ export default defineVxeComponent({
                 {
                   'row--stripe': stripe && (_rowIndex + 1) % 2 === 0,
                   'is--new': isNewRow,
-                  'row--radio': radioOpts.highlight && $xeTable.eqRow(selectRadioRow, row),
+                  'row--radio': radioOpts.highlight && $xeTable.isCheckedByRadioRow(row),
                   'row--checked': checkboxOpts.highlight && $xeTable.isCheckedByCheckboxRow(row),
                   'row--pending': !!pendingRowFlag && !!pendingRowMaps[rowid]
                 },

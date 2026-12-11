@@ -3,13 +3,16 @@
 }
 
 @mixin createCheckboxIcon {
+  & {
+    cursor: pointer;
+  }
   .vxe-checkbox--icon {
-    font-size: 1.22em;
+    font-size: 1.12em;
+    @include createAnimationTransition(all, 0.2s);
   }
   .vxe-checkbox--icon {
     color: var(--vxe-ui-input-border-color);
     vertical-align: middle;
-    font-weight: 700;
     user-select: none;
   }
   &.is--checked,
@@ -20,7 +23,6 @@
     }
   }
   &:not(.is--disabled) {
-    cursor: pointer;
     &:hover {
       .vxe-checkbox--icon {
         color: var(--vxe-ui-font-primary-color);
@@ -30,6 +32,9 @@
   &.is--hidden {
     cursor: default;
   }
+  &.is--readonly {
+    cursor: auto;
+  }
   &.is--disabled {
     color: var(--vxe-ui-font-disabled-color);
     cursor: not-allowed;
@@ -38,21 +43,23 @@
     }
   }
   .vxe-checkbox--label {
-    padding-left: 0.5em;
+    padding-left: 0.4em;
     vertical-align: middle;
   }
 }
 
 @mixin createRadioIcon {
-  cursor: pointer;
+  & {
+    cursor: pointer;
+  }
   .vxe-radio--icon {
-    font-size: 1.26em;
+    font-size: 1.12em;
+    @include createAnimationTransition(all, 0.2s);
   }
   .vxe-radio--icon {
     color: var(--vxe-ui-input-border-color);
     border-radius: 50%;
     vertical-align: middle;
-    font-weight: 700;
     user-select: none;
   }
   &.is--checked {
@@ -62,12 +69,14 @@
     }
   }
   &:not(.is--disabled) {
-    cursor: pointer;
     &:hover {
       .vxe-radio--icon {
         color: var(--vxe-ui-font-primary-color);
       }
     }
+  }
+  &.is--readonly {
+    cursor: auto;
   }
   &.is--disabled {
     color: var(--vxe-ui-font-disabled-color);
@@ -77,7 +86,7 @@
     }
   }
   .vxe-radio--label {
-    padding-left: 0.5em;
+    padding-left: 0.4em;
     vertical-align: middle;
   }
 }
