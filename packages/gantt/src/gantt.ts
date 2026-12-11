@@ -100,6 +100,7 @@ const tableComponentMethodKeys: (keyof VxeTableMethods)[] = [
   'getCheckboxIndeterminateRecords',
   'setCheckboxRow',
   'setCheckboxRowKey',
+  'setCheckboxRowByKey',
   'isCheckedByCheckboxRow',
   'isCheckedByCheckboxRowKey',
   'isIndeterminateByCheckboxRow',
