@@ -48,7 +48,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const { cellClassName, cellStyle } = viewStyle || {}
       const todayValue = showNowLine && scaleItem ? todayDateMaps[scaleItem.type] : null
 
-      const rowRest = fullAllDataRowIdData[rowid] || {}
+      const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
       const cellHeight = resizeHeightFlag ? getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight) : 0
 
       const tdVNs: VNode[] = []
@@ -164,7 +164,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const trVNs: VNode[] = []
       tableData.forEach((row, $rowIndex) => {
         const rowid = $xeTable.getRowid(row)
-        const rowRest = fullAllDataRowIdData[rowid] || {}
+        const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
         const trOns: Record<string, any> = {}
         let rowIndex = $rowIndex
         let _rowIndex = -1
@@ -214,7 +214,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   'is--new': isNewRow,
                   'row--radio': radioOpts.highlight && $xeTable.isCheckedByRadioRow(row),
                   'row--checked': checkboxOpts.highlight && $xeTable.isCheckedByCheckboxRow(row),
-                  'row--pending': !!pendingRowFlag && !!pendingRowMaps[rowid]
+                  'row--pending': !!pendingRowFlag && !!pendingRowMaps.get(rowid)
                 },
                 getClass(rowClassName, rowParams)
               ],
@@ -230,7 +230,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
         if (treeConfig && !scrollYLoad && !transform) {
           rowChildren = row[childrenField]
-          isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps[rowid]
+          isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps.get(rowid)
         }
         // 如果是树形表格
         if (isExpandTree) {

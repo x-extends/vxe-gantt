@@ -6,7 +6,7 @@ import { getCellRestHeight, hasMilestoneTask, getTaskType, hasSubviewTask } from
 import { getStringValue, isEnableConf, hasEnableConf } from '../../ui/src/utils'
 
 import type { VxeComponentStyleType } from 'vxe-pc-ui'
-import type { VxeTableConstructor, VxeTableMethods, VxeTablePrivateMethods } from 'vxe-table'
+import type { VxeTableConstructor, VxeTableMethods, VxeTablePrivateMethods, VxeTableDefines } from 'vxe-table'
 import type { VxeGanttViewConstructor, VxeGanttViewPrivateMethods, VxeGanttConstructor, VxeGanttPrivateMethods } from '../../../types'
 
 const { getIcon, renderEmptyElement } = VxeUI
@@ -36,11 +36,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const { resizeHeightFlag, pendingRowFlag } = tableReactData
       const tableInternalData = $xeTable.internalData
       const { fullAllDataRowIdData, pendingRowMaps } = tableInternalData
-      const { computeCellOpts, computeRowOpts, computeDefaultRowHeight } = $xeTable.getComputeMaps()
+      const { computeCellOpts, computeRowOpts, computeDefaultRowHeight, computeTreeOpts } = $xeTable.getComputeMaps()
       const cellOpts = computeCellOpts.value
       const rowOpts = computeRowOpts.value
       const defaultRowHeight = computeDefaultRowHeight.value
-      const { computeTreeOpts } = $xeTable.getComputeMaps()
       const treeOpts = computeTreeOpts.value
       const childrenField = treeOpts.children || treeOpts.childrenField
 
@@ -76,7 +75,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const barBgColor = barStyObj.bgColor
       const barCompletedBgColor = barStyObj.completedBgColor
       const barHtmlStyle = barStyObj.style
-      const rowRest = fullAllDataRowIdData[rowid] || {}
+      const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
       const cellHeight = resizeHeightFlag ? getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight) : 0
 
       let title = getStringValue(XEUtils.get(row, titleField))
@@ -285,7 +284,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                           'is--critical': showCriticalPath && criticalPathFlag && criticalRowMaps.has(childRowid),
                           'is--round': childRound,
                           'is--move': moveable,
-                          'row--pending': !!pendingRowFlag && !!pendingRowMaps[childRowid]
+                          'row--pending': !!pendingRowFlag && !!pendingRowMaps.get(childRowid)
                         }
                       ]
                     },
@@ -306,8 +305,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
                           },
                           onMousedown(evnt: MouseEvent) {
                             evnt.stopPropagation()
-                            if ($xeGantt.handleTaskBarModnEvent) {
-                              $xeGantt.handleTaskBarModnEvent(evnt, childCtParams)
+                            if ($xeGantt.handleTkBrMousedownEvent) {
+                              $xeGantt.handleTkBrMousedownEvent(evnt, childCtParams)
                             }
                           }
                         },
@@ -458,7 +457,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
             {
               'is--progress': showProgress,
               'is--critical': showCriticalPath && criticalPathFlag && criticalRowMaps.has(rowid),
-              'row--pending': !!pendingRowFlag && !!pendingRowMaps[rowid],
+              'row--pending': !!pendingRowFlag && !!pendingRowMaps.get(rowid),
               'is--round': barRound,
               'is--move': moveable
             }
@@ -496,8 +495,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 $xeGantt.handleTaskBarDblclickEvent(evnt, barParams)
               },
               onMousedown(evnt: MouseEvent) {
-                if ($xeGantt.handleTaskBarModnEvent) {
-                  $xeGantt.handleTaskBarModnEvent(evnt, barParams)
+                if ($xeGantt.handleTkBrMousedownEvent) {
+                  $xeGantt.handleTkBrMousedownEvent(evnt, barParams)
                 }
               }
             },
@@ -524,7 +523,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const trVNs: VNode[] = []
       tableData.forEach((row, $rowIndex) => {
         const rowid = $xeTable.getRowid(row)
-        const rowRest = fullAllDataRowIdData[rowid] || {}
+        const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
         let rowIndex = $rowIndex
         let _rowIndex = -1
         if (rowRest) {
@@ -536,7 +535,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
         if (treeConfig) {
           rowChildren = row[childrenField]
-          isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps[rowid]
+          isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps.get(rowid)
         }
 
         trVNs.push(renderTaskBar($xeTable, row, rowid, rowIndex, $rowIndex, _rowIndex, rowChildren, isExpandTree))
@@ -588,7 +587,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
               taskNowLineSlot ? taskNowLineSlot({}) : []
             )
             : renderEmptyElement($xeGantt),
-          $xeGantt.renderGanttTaskChartBefores
+          $xeGantt.renderGtTaskChartBefores
             ? h(
               'div',
               {
@@ -601,7 +600,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   }
                 ]
               },
-              $xeTable && isEnableConf(taskLinkOpts) ? $xeGantt.renderGanttTaskChartBefores() : []
+              $xeTable && isEnableConf(taskLinkOpts) ? $xeGantt.renderGtTaskChartBefores() : []
             )
             : renderEmptyElement($xeGantt),
           h(

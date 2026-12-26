@@ -1298,14 +1298,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
     function handleCriticalPath(data: any[], links: VxeGanttPropTypes.Links) {
       const taskBarOpts = computeTaskBarOpts.value
       const $xeTable = internalData.xeTable
-
+      const { criticalRowMaps, criticalLinkKeyMaps } = ganttInternalData
       const criticalRowList: any[] = []
-      const criticalRowMaps = new Map<string, any>()
-      const criticalLinkKeyMaps = new Map<string, VxeGanttPropTypes.Link>()
 
+      // 先重置关键路径缓存，避免提前 return 时残留旧数据
+      criticalRowMaps.clear()
+      criticalLinkKeyMaps.clear()
       ganttInternalData.criticalRowList = criticalRowList
-      ganttInternalData.criticalRowMaps = criticalRowMaps
-      ganttInternalData.criticalLinkKeyMaps = criticalLinkKeyMaps
+
       if (!taskBarOpts.showCriticalPath || !links.length || !data.length || !$xeTable) {
         if (ganttReactData.criticalRowIds.length || ganttReactData.criticalLinks.length) {
           ganttReactData.criticalPathFlag++
@@ -1315,8 +1315,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return
       }
       const { chartMaps } = internalData
-      const tolerance = 1e-6
 
+      const tolerance = 1e-6
       const nodeMap = new Map<string, CpmItem>()
       for (const row of data) {
         const rowid = $xeTable.getRowid(row)
@@ -2258,7 +2258,6 @@ export default /* define-vxe-component start */ defineVxeComponent({
           syncTableScrollTop(scrollTop)
         }
         if (isRollX) {
-          internalData.inBodyScroll = true
           setScrollLeft(xHandleEl, scrollLeft)
           setScrollLeft(headerScrollElem, scrollLeft)
           if (scrollXLoad) {
@@ -2361,7 +2360,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (!scrollObserver) {
           const el = refElem.value
           const viewInnerXEl = getRefElem(elemStore['main-body-xSpace'])
-          const viewInnerYEl = getRefElem(elemStore['main-body-xSpace'])
+          const viewInnerYEl = getRefElem(elemStore['main-body-ySpace'])
           const scrollObserver = globalResize.create(() => {
             reScrollFlag.value++
           })

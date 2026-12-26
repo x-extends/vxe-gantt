@@ -146,6 +146,7 @@ const tableComponentMethodKeys: (keyof VxeTableMethods)[] = [
   'isRowExpandLoaded',
   'clearRowExpandLoaded',
   'reloadRowExpand',
+  'reloadRowExpand',
   'toggleRowExpand',
   'setAllRowExpand',
   'setRowExpand',
@@ -166,6 +167,7 @@ const tableComponentMethodKeys: (keyof VxeTableMethods)[] = [
   'clearTreeExpand',
   'clearTreeExpandReserve',
   'getScroll',
+  'getScrollData',
   'scrollTo',
   'scrollToStartRow',
   'scrollToEndRow',
@@ -180,11 +182,16 @@ const tableComponentMethodKeys: (keyof VxeTableMethods)[] = [
   'removeInsertRow',
   'removeMergeCells',
   'getMergeCells',
+  'setMergeHeaderCells',
+  'removeMergeHeaderCells',
+  'getMergeHeaderCells',
+  'clearMergeHeaderCells',
   'clearMergeCells',
   'setMergeFooterItems',
   'removeMergeFooterItems',
   'getMergeFooterItems',
   'clearMergeFooterItems',
+  'setCustomStoreData',
   'getCustomStoreData',
   'setRowGroupExpand',
   'setRowGroupExpandByField',
@@ -202,12 +209,20 @@ const tableComponentMethodKeys: (keyof VxeTableMethods)[] = [
   'moveColumnTo',
   'moveRowTo',
   'getCellLabel',
+  'updateCellLabel',
+  'clearFormatterCache',
+  'getFooterCellLabel',
+  'updateFooterCellLabel',
+  'clearFooterFormatterCache',
+  'getUpdateCells',
   'undo',
   'redo',
+  'effectCellData',
   'getCellElement',
   'focus',
   'blur',
-  'connect'
+  'connect',
+  'connectToolbar'
 ]
 
 const defaultLayouts: VxeGanttPropTypes.Layouts = [['Form'], ['Toolbar', 'Top', 'Gantt', 'Bottom', 'Pager']]
@@ -970,18 +985,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const pagerOpts = computePagerOpts.value
       if (pagerConfig && isEnableConf(pagerOpts)) {
         if (propKey) {
-          if (pagerOpts[propKey]) {
+          if (!XEUtils.eqNull(pagerOpts[propKey])) {
             tablePage[propKey] = XEUtils.toNumber(pagerOpts[propKey])
           }
         } else {
           const { currentPage, pageSize, total } = pagerOpts
-          if (currentPage) {
+          if (!XEUtils.eqNull(currentPage)) {
             tablePage.currentPage = currentPage
           }
-          if (pageSize) {
+          if (!XEUtils.eqNull(pageSize)) {
             tablePage.pageSize = pageSize
           }
-          if (total) {
+          if (!XEUtils.eqNull(total)) {
             tablePage.total = total
           }
         }
@@ -1130,8 +1145,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return
       }
       if (proxyConfig && isEnableConf(proxyOpts)) {
+        const formOptions = proxyOpts.formOptions || {}
         internalData.uFoot = true
-        $xeGantt.commitProxy('reload').then((rest) => {
+        $xeGantt.commitProxy(formOptions.submitMode || 'reload').then((rest) => {
           $xeGantt.dispatchEvent('proxy-query', { ...rest, isReload: true }, params.$event)
         })
         internalData.uFoot = false
@@ -1146,11 +1162,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const { $event } = params
       const proxyOpts = computeProxyOpts.value
       if (proxyConfig && isEnableConf(proxyOpts)) {
+        const formOptions = proxyOpts.formOptions || {}
         if ($xeTable) {
           $xeTable.clearScroll()
         }
         internalData.uFoot = true
-        $xeGantt.commitProxy('reload').then((rest) => {
+        $xeGantt.commitProxy(formOptions.resetMode === 'reset_form' ? 'query' : 'reload').then((rest) => {
           $xeGantt.dispatchEvent('proxy-query', { ...rest, isReload: true }, $event)
         })
         internalData.uFoot = false
@@ -1530,7 +1547,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                     }
                     sortList = defaultSort.map((item) => {
                       const { field, order } = item
-                      const colRest = fullColumnFieldData[field]
+                      const colRest = fullColumnFieldData.get(field)
                       if (colRest) {
                         const column = colRest.column
                         if (column) {
@@ -2920,66 +2937,54 @@ export default /* define-vxe-component start */ defineVxeComponent({
             break
           case 'Gantt':
             childVNs.push(
-              h(
-                'div',
-                {
-                  ref: refGanttContainerElem,
-                  key: 'tv',
-                  class: [
-                    'vxe-gantt--gantt-container',
-                    `sx-pos--${scrollbarXToTop ? 'top' : 'bottom'}`,
-                    `sy-pos--${scrollbarYToLeft ? 'left' : 'right'}`,
-                    {
-                      'is--virtual-scrollbar': isVScrollbar,
-                      'ov-x--auto-hide': isVScrollbar && scrollXAutoHide,
-                      'ov-y--auto-hide': isVScrollbar && scrollYAutoHide,
-                      'show--left': showLeftView,
-                      'hide--left': !showLeftView,
-                      'show--right': showRightView,
-                      'hide--right': !showRightView,
-                      'is--ah-split-btn': autoHideCollapseButton,
-                      'is--scroll-y': overflowY,
-                      'is--scroll-x': overflowX
-                    }
-                  ]
-                },
-                [
-                  renderTableLeft(),
-                  renderTable(),
-                  renderSplitBar(),
-                  renderTaskView(),
-                  renderTableRight(),
-                  h('div', {
-                    ref: refClassifyWrapperElem
-                  }),
-                  h(
-                    'div',
-                    {
-                      ref: refResizableSplitTip,
-                      class: 'vxe-gantt--resizable-split-tip'
-                    },
-                    [
-                      h(
-                        'div',
-                        {
-                          class: 'vxe-gantt--resizable-split-tip-number'
-                        },
-                        [
-                          h('div', {
-                            class: 'vxe-gantt--resizable-split-number-left'
-                          }),
-                          h('div', {
-                            class: 'vxe-gantt--resizable-split-number-right'
-                          })
-                        ]
-                      )
-                    ]
-                  ),
-                  h('div', {
-                    class: 'vxe-gantt--border-line'
-                  })
+              h('div', {
+                ref: refGanttContainerElem,
+                key: 'tv',
+                class: [
+                  'vxe-gantt--gantt-container',
+                  `sx-pos--${scrollbarXToTop ? 'top' : 'bottom'}`,
+                  `sy-pos--${scrollbarYToLeft ? 'left' : 'right'}`,
+                  {
+                    'is--virtual-scrollbar': isVScrollbar,
+                    'ov-x--auto-hide': isVScrollbar && scrollXAutoHide,
+                    'ov-y--auto-hide': isVScrollbar && scrollYAutoHide,
+                    'show--left': showLeftView,
+                    'hide--left': !showLeftView,
+                    'show--right': showRightView,
+                    'hide--right': !showRightView,
+                    'is--ah-split-btn': autoHideCollapseButton,
+                    'is--scroll-y': overflowY,
+                    'is--scroll-x': overflowX
+                  }
                 ]
-              )
+              }, [
+                renderTableLeft(),
+                renderTable(),
+                renderSplitBar(),
+                renderTaskView(),
+                renderTableRight(),
+                h('div', {
+                  ref: refClassifyWrapperElem
+                }),
+                h('div', {
+                  ref: refResizableSplitTip,
+                  class: 'vxe-gantt--resizable-split-tip'
+                }, [
+                  h('div', {
+                    class: 'vxe-gantt--resizable-split-tip-number'
+                  }, [
+                    h('div', {
+                      class: 'vxe-gantt--resizable-split-number-left'
+                    }),
+                    h('div', {
+                      class: 'vxe-gantt--resizable-split-number-right'
+                    })
+                  ])
+                ]),
+                h('div', {
+                  class: 'vxe-gantt--border-line'
+                })
+              ])
             )
             break
           case 'Bottom':
