@@ -6,7 +6,7 @@ import { getCellRestHeight, hasMilestoneTask, getTaskType, hasSubviewTask } from
 import { getStringValue, isEnableConf, hasEnableConf } from '../../ui/src/utils'
 
 import type { VxeComponentStyleType } from 'vxe-pc-ui'
-import type { VxeTableConstructor, VxeTableMethods, VxeTablePrivateMethods } from 'vxe-table'
+import type { VxeTableConstructor, VxeTableMethods, VxeTablePrivateMethods, VxeTableDefines } from 'vxe-table'
 import type { VxeGanttViewConstructor, VxeGanttViewPrivateMethods, VxeGanttConstructor, VxeGanttPrivateMethods } from '../../../types'
 
 const { getIcon, renderEmptyElement } = VxeUI
@@ -88,7 +88,7 @@ export default defineVxeComponent({
       const barCompletedBgColor = barStyObj.completedBgColor
       const barHtmlStyle = barStyObj.style
 
-      const rowRest = fullAllDataRowIdData[rowid] || {}
+      const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
       const cellHeight = resizeHeightFlag ? getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight) : 0
 
       let title = getStringValue(XEUtils.get(row, titleField))
@@ -303,7 +303,7 @@ export default defineVxeComponent({
                           'is--critical': showCriticalPath && criticalPathFlag && criticalRowMaps.has(childRowid),
                           'is--round': childRound,
                           'is--move': moveable,
-                          'row--pending': !!pendingRowFlag && !!pendingRowMaps[childRowid]
+                          'row--pending': !!pendingRowFlag && !!pendingRowMaps.get(childRowid)
                         }
                       ]
                     },
@@ -327,8 +327,8 @@ export default defineVxeComponent({
                             },
                             mousedown(evnt: MouseEvent) {
                               evnt.stopPropagation()
-                              if ($xeGantt.handleTaskBarModnEvent) {
-                                $xeGantt.handleTaskBarModnEvent(evnt, childCtParams)
+                              if ($xeGantt.handleTkBrMousedownEvent) {
+                                $xeGantt.handleTkBrMousedownEvent(evnt, childCtParams)
                               }
                             }
                           }
@@ -482,7 +482,7 @@ export default defineVxeComponent({
             {
               'is--progress': showProgress,
               'is--critical': showCriticalPath && criticalPathFlag && criticalRowMaps.has(rowid),
-              'row--pending': !!pendingRowFlag && !!pendingRowMaps[rowid],
+              'row--pending': !!pendingRowFlag && !!pendingRowMaps.get(rowid),
               'is--round': barRound,
               'is--move': moveable
             }
@@ -491,7 +491,7 @@ export default defineVxeComponent({
             height: `${cellHeight}px`
           },
           on: {
-            onDragstart(evnt: DragEvent) {
+            dragstart(evnt: DragEvent) {
               if (ganttInternalData.dragBarRow) {
                 evnt.preventDefault()
               }
@@ -525,8 +525,8 @@ export default defineVxeComponent({
                   $xeGantt.handleTaskBarDblclickEvent(evnt, barParams)
                 },
                 mousedown(evnt: MouseEvent) {
-                  if ($xeGantt.handleTaskBarModnEvent) {
-                    $xeGantt.handleTaskBarModnEvent(evnt, barParams)
+                  if ($xeGantt.handleTkBrMousedownEvent) {
+                    $xeGantt.handleTkBrMousedownEvent(evnt, barParams)
                   }
                 }
               }
@@ -556,7 +556,7 @@ export default defineVxeComponent({
       const trVNs: VNode[] = []
       tableData.forEach((row, $rowIndex) => {
         const rowid = $xeTable.getRowid(row)
-        const rowRest = fullAllDataRowIdData[rowid] || {}
+        const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
         let rowIndex = $rowIndex
         let _rowIndex = -1
         if (rowRest) {
@@ -568,7 +568,7 @@ export default defineVxeComponent({
 
         if (treeConfig) {
           rowChildren = row[childrenField]
-          isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps[rowid]
+          isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps.get(rowid)
         }
 
         trVNs.push(_vm.renderTaskBar(h, $xeTable, row, rowid, rowIndex, $rowIndex, _rowIndex, rowChildren, isExpandTree))
@@ -625,7 +625,7 @@ export default defineVxeComponent({
               taskNowLineSlot ? taskNowLineSlot({}) : []
             )
             : renderEmptyElement($xeGantt),
-          $xeGantt.renderGanttTaskChartBefores
+          $xeGantt.renderGtTaskChartBefores
             ? h(
               'div',
               {
@@ -638,7 +638,7 @@ export default defineVxeComponent({
                   }
                 ]
               },
-              $xeTable && isEnableConf(taskLinkOpts) ? $xeGantt.renderGanttTaskChartBefores(h) : []
+              $xeTable && isEnableConf(taskLinkOpts) ? $xeGantt.renderGtTaskChartBefores(h) : []
             )
             : renderEmptyElement($xeGantt),
           h(

@@ -230,14 +230,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     const reactData = createReactData()
 
-    const internalData = createInternalData()
-
     const scrollDefaultConf = Object.assign({}, getConfig().scrollbar)
 
     return {
+      ...({} as {
+        internalData: GanttInternalData
+      }),
       xID,
       reactData,
-      internalData,
       reViewFlag: 0,
       scrollDefaultConf
     }
@@ -879,18 +879,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const pagerOpts = $xeGantt.computePagerOpts
       if (pagerConfig && isEnableConf(pagerOpts)) {
         if (propKey) {
-          if (pagerOpts[propKey]) {
+          if (!XEUtils.eqNull(pagerOpts[propKey])) {
             tablePage[propKey] = XEUtils.toNumber(pagerOpts[propKey])
           }
         } else {
           const { currentPage, pageSize, total } = pagerOpts
-          if (currentPage) {
+          if (!XEUtils.eqNull(currentPage)) {
             tablePage.currentPage = currentPage
           }
-          if (pageSize) {
+          if (!XEUtils.eqNull(pageSize)) {
             tablePage.pageSize = pageSize
           }
-          if (total) {
+          if (!XEUtils.eqNull(total)) {
             tablePage.total = total
           }
         }
@@ -1050,8 +1050,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return
       }
       if (proxyConfig && isEnableConf(proxyOpts)) {
+        const formOptions = proxyOpts.formOptions || {}
         internalData.uFoot = true
-        $xeGantt.commitProxy('reload').then((rest) => {
+        $xeGantt.commitProxy(formOptions.submitMode || 'reload').then((rest) => {
           $xeGantt.dispatchEvent('proxy-query', { ...rest, isReload: true }, params.$event)
         })
         internalData.uFoot = false
@@ -1069,9 +1070,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const { $event } = params
       const proxyOpts = $xeGantt.computeProxyOpts
       if (proxyConfig && isEnableConf(proxyOpts)) {
+        const formOptions = proxyOpts.formOptions || {}
         $xeTable.clearScroll()
         internalData.uFoot = true
-        $xeGantt.commitProxy('reload').then((rest) => {
+        $xeGantt.commitProxy(formOptions.resetMode === 'reset_form' ? 'query' : 'reload').then((rest) => {
           $xeGantt.dispatchEvent('proxy-query', { ...rest, isReload: true }, $event)
         })
         internalData.uFoot = false
@@ -1423,7 +1425,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   }
                   sortList = defaultSort.map((item) => {
                     const { field, order } = item
-                    const colRest = fullColumnFieldData[field]
+                    const colRest = fullColumnFieldData.get(field)
                     if (colRest) {
                       const column = colRest.column
                       if (column) {
@@ -2964,13 +2966,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
             break
           case 'Gantt':
             childVNs.push(
-              h(
-                'div',
-                {
-                  ref: 'refGanttContainerElem',
-                  key: 'tv',
-                  class: [
-                    'vxe-gantt--gantt-container',
+              h('div', {
+                ref: 'refGanttContainerElem',
+                key: 'tv',
+                class: [
+                  'vxe-gantt--gantt-container',
                     `sx-pos--${scrollbarXToTop ? 'top' : 'bottom'}`,
                     `sy-pos--${scrollbarYToLeft ? 'left' : 'right'}`,
                     {
@@ -2985,45 +2985,36 @@ export default /* define-vxe-component start */ defineVxeComponent({
                       'is--scroll-y': overflowY,
                       'is--scroll-x': overflowX
                     }
-                  ]
+                ]
+              }, [
+                $xeGantt.renderTableLeft(h),
+                $xeGantt.renderTable(h),
+                $xeGantt.renderSplitBar(h),
+                $xeGantt.renderTaskView(h),
+                $xeGantt.renderTableRight(h),
+                h('div', {
+                  ref: 'refClassifyWrapperElem'
+                }),
+                h('div', {
+                  ref: 'refResizableSplitTip',
+                  class: 'vxe-gantt--resizable-split-tip'
                 },
                 [
-                  $xeGantt.renderTableLeft(h),
-                  $xeGantt.renderTable(h),
-                  $xeGantt.renderSplitBar(h),
-                  $xeGantt.renderTaskView(h),
-                  $xeGantt.renderTableRight(h),
                   h('div', {
-                    ref: 'refClassifyWrapperElem'
-                  }),
-                  h(
-                    'div',
-                    {
-                      ref: 'refResizableSplitTip',
-                      class: 'vxe-gantt--resizable-split-tip'
-                    },
-                    [
-                      h(
-                        'div',
-                        {
-                          class: 'vxe-gantt--resizable-split-tip-number'
-                        },
-                        [
-                          h('div', {
-                            class: 'vxe-gantt--resizable-split-number-left'
-                          }),
-                          h('div', {
-                            class: 'vxe-gantt--resizable-split-number-right'
-                          })
-                        ]
-                      )
-                    ]
-                  ),
-                  h('div', {
-                    class: 'vxe-gantt--border-line'
-                  })
-                ]
-              )
+                    class: 'vxe-gantt--resizable-split-tip-number'
+                  }, [
+                    h('div', {
+                      class: 'vxe-gantt--resizable-split-number-left'
+                    }),
+                    h('div', {
+                      class: 'vxe-gantt--resizable-split-number-right'
+                    })
+                  ])
+                ]),
+                h('div', {
+                  class: 'vxe-gantt--border-line'
+                })
+              ])
             )
             break
           case 'Bottom':
@@ -3186,13 +3177,15 @@ export default /* define-vxe-component start */ defineVxeComponent({
     }
   },
   created() {
+    const $xeGantt = this
+    const props = $xeGantt
+
     // 使用已安装的组件，如果未安装则不渲染
     const VxeUIFormComponent = VxeUI.getComponent('VxeForm')
     const VxeUIPagerComponent = VxeUI.getComponent('VxePager')
     const VxeUIToolbarComponent = VxeUI.getComponent('VxeToolbar')
 
-    const $xeGantt = this
-    const props = $xeGantt
+    $xeGantt.internalData = createInternalData()
 
     const proxyOpts = $xeGantt.computeProxyOpts
     const taskBarSubviewOpts = $xeGantt.computeTaskBarSubviewOpts
