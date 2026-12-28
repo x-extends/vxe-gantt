@@ -79,9 +79,9 @@ XEUtils.each((VxeTableComponent as any).methods, (fn, name) => {
 
 function createInternalData(): GanttInternalData {
   return {
-    linkFromConfMaps: {},
-    linkToConfMaps: {},
-    linkUniqueMaps: {},
+    linkFromConfMaps: new Map(),
+    linkToConfMaps: new Map(),
+    linkUniqueMaps: new Map(),
     uFoot: false,
     resizeTableWidth: 0,
     // barTipTimeout: null,
@@ -94,7 +94,10 @@ function createInternalData(): GanttInternalData {
     // 关键路径
     criticalRowList: [],
     criticalRowMaps: new Map(),
-    criticalLinkKeyMaps: new Map()
+    criticalLinkKeyMaps: new Map(),
+    _hasOjMp: true
+    // _taTime: undefined
+    // _msTout: undefined
   }
 }
 
@@ -806,6 +809,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const $xeGantt = this
 
       $xeGantt.refreshTaskView()
+    },
+    links() {
+      const $xeGantt = this
+      const props = $xeGantt
+
+      if (($xeGantt as unknown as VxeGanttConstructor & VxeGanttPrivateMethods).handleTaskLoadLinks) {
+        ($xeGantt as unknown as VxeGanttConstructor & VxeGanttPrivateMethods).handleTaskLoadLinks(props.links || [])
+      }
     },
     computeTaskLinkStyle() {
       const $xeGantt = this as unknown as VxeGanttConstructor & VxeGanttPrivateMethods
@@ -3249,7 +3260,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     if (($xeGantt as unknown as VxeGanttConstructor & VxeGanttPrivateMethods).handleTaskLoadLinks) {
       if (props.links) {
-        ;($xeGantt as unknown as VxeGanttConstructor & VxeGanttPrivateMethods).handleTaskLoadLinks(props.links)
+        ($xeGantt as unknown as VxeGanttConstructor & VxeGanttPrivateMethods).handleTaskLoadLinks(props.links)
       }
     }
     $xeGantt.handleTaskScaleConfig()
