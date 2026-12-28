@@ -96,6 +96,12 @@
 * [x] ([企业版](https://store.vxeui.com)) 任务条可拖拽
 * [x] ([企业版](https://store.vxeui.com)) 可视化创建依赖线
 
+## AI Skill
+
+```
+npx skills add https://github.com/x-extends/vxe-skills --skill vxe-ui-v4
+```
+
 ## 安装
 
 版本：[vue](https://www.npmjs.com/package/vue) 3.x

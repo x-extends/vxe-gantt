@@ -49,6 +49,12 @@ import 'vxe-gantt/lib/style.css'
 createApp(App).use(VxeUIBase).use(VxeUITable).use(VxeUIGantt).mount('#app')
 ```
 
+## AI Skill
+
+```
+npx skills add https://github.com/x-extends/vxe-skills --skill vxe-ui-v4
+```
+
 ## Run the project
 
 Install dependencies
