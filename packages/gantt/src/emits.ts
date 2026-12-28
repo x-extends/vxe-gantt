@@ -11,8 +11,6 @@ export const ganttComponeEmits: VxeGanttEmits = [
   'task-bar-mouseleave',
   'task-bar-click',
   'task-bar-dblclick',
-  'task-view-cell-click',
-  'task-view-cell-dblclick',
   'task-move-start',
   'task-move-drag',
   'task-move-end',

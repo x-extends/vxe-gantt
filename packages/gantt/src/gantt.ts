@@ -229,9 +229,9 @@ const defaultLayouts: VxeGanttPropTypes.Layouts = [['Form'], ['Toolbar', 'Top', 
 
 function createInternalData(): GanttInternalData {
   return {
-    linkFromConfMaps: {},
-    linkToConfMaps: {},
-    linkUniqueMaps: {},
+    linkFromConfMaps: new Map(),
+    linkToConfMaps: new Map(),
+    linkUniqueMaps: new Map(),
     uFoot: false,
     resizeTableWidth: 0,
     // barTipTimeout: null,
@@ -244,7 +244,10 @@ function createInternalData(): GanttInternalData {
     // 关键路径
     criticalRowList: [],
     criticalRowMaps: new Map(),
-    criticalLinkKeyMaps: new Map()
+    criticalLinkKeyMaps: new Map(),
+    _hasOjMp: true
+  // _taTime: undefined
+  // _msTout: undefined
   }
 }
 
@@ -3197,6 +3200,19 @@ export default /* define-vxe-component start */ defineVxeComponent({
     watch(computeTaskLinkStyle, () => {
       if ($xeGantt.handleUpTaskLinkData) {
         $xeGantt.handleUpTaskLinkData()
+      }
+    })
+
+    const lkFlag = ref(0)
+    watch(() => props.links ? props.links.length : -1, () => {
+      lkFlag.value++
+    })
+    watch(() => props.links, () => {
+      lkFlag.value++
+    })
+    watch(lkFlag, () => {
+      if ($xeGantt.handleTaskLoadLinks) {
+        $xeGantt.handleTaskLoadLinks(props.links || [])
       }
     })
 
